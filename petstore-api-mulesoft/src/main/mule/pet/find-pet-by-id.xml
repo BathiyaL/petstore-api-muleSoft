@@ -13,8 +13,25 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 			</http:response>
 		</http:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="0d1ffae3-9600-4a1a-9f6c-68a061b17c3d" message="This is a new pet"/>
-		<set-variable value="200" doc:name="StatusCode" doc:id="57dcc58a-2c51-4e57-9d32-4f5f76189874" variableName="successStatusCode"/>
-		<set-variable value='#["OK"]' doc:name="ReasonPharase" doc:id="bda5d554-769d-4934-843c-0fae53f6d412" variableName="successReasonPharase"/>
-		<set-payload value='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    "id": attributes.uriParams.petId as Number default 0,&#10;    "category": {"id": 1, "name": "DOG"},&#10;    "name": "Rover",&#10;    "photoUrls": ["www.petimages.doogie.image1","www.petimages.doogie.image2"],&#10;    "tags": [{"id": 1, "name": "DOG"}, {"id": 2, "name": "BLACK"}],&#10;    "status": "AVAILABLE"&#10;}]' doc:name="sucessPayload" doc:id="bc6e3820-5d3a-4eca-86aa-8f885fe01f52" />
+		<choice doc:name="Choice" doc:id="8bfab8af-7c49-494a-97aa-2340ba153ea6" >
+			<when expression="#[not (attributes.uriParams.petId matches /^[0-9]+$/)]">
+				<raise-error doc:name="Raise error Invalid ID" doc:id="d8be14dd-1891-4e8b-b16c-4cf6ed0f88af" type="PETSTORE:INVALID_PET_ID" description="Invalid ID supplied"/>
+			</when>
+			<when expression="#[(attributes.uriParams.petId as Number) &gt; 10000]">
+				<raise-error doc:name="Raise error not found" doc:id="0d6fbb4d-c9f9-4750-be59-0273a7cfd555" type="PETSTORE:PET_NOT_FOUND" description="Pet not found"/>
+			</when>
+			<otherwise >
+				<set-variable value="200" doc:name="StatusCode" doc:id="57dcc58a-2c51-4e57-9d32-4f5f76189874" variableName="successStatusCode" />
+				<set-variable value='#["OK"]' doc:name="ReasonPharase" doc:id="bda5d554-769d-4934-843c-0fae53f6d412" variableName="successReasonPharase" />
+				<set-payload value='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    "id": attributes.uriParams.petId as Number default 0,&#10;    "category": {"id": 1, "name": "DOG"},&#10;    "name": "Rover",&#10;    "photoUrls": ["www.petimages.doogie.image1","www.petimages.doogie.image2"],&#10;    "tags": [{"id": 1, "name": "DOG"}, {"id": 2, "name": "BLACK"}],&#10;    "status": "AVAILABLE"&#10;}]' doc:name="sucessPayload" doc:id="bc6e3820-5d3a-4eca-86aa-8f885fe01f52" />
+			</otherwise>
+		</choice>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a20da22b-9fb5-451a-8040-f18dd1242bf3" type="PETSTORE:INVALID_PET_ID">
+				<set-variable value="#[400]" doc:name="Set Variable" doc:id="72511f54-3825-4eae-85a1-68c71ee710b3" variableName="errortSatusCode"/>
+				<set-variable value="Bad Request" doc:name="Set Variable" doc:id="5209995f-6b2e-4045-8e82-d353430cc642" variableName="errorReasonPhrase"/>
+				<set-payload value="#[error.description]" doc:name="Set error Payload" doc:id="44238985-e9b8-463e-8ad9-c9c8595187dd" />
+			</on-error-propagate>
+		</error-handler>
 	</flow>
 </mule>
