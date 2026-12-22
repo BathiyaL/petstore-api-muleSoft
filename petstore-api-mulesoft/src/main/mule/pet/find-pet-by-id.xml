@@ -11,6 +11,9 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 		<http:listener doc:name="FindPetByID" doc:id="d0e3192a-78eb-470c-8e7c-1edc9d4eff1e" config-ref="HTTP_Listener_config" path="pet/{petId}" allowedMethods="GET">
 			<http:response statusCode="#[vars.successStatusCode]" reasonPhrase='#[vars.successReasonPharase]' >
 			</http:response>
+			<http:error-response statusCode="#[vars.errortSatusCode]" reasonPhrase="#[vars.errorReasonPhrase]">
+				<http:body ><![CDATA[#[error.description]]]></http:body>
+			</http:error-response>
 		</http:listener>
 		<logger level="INFO" doc:name="Logger" doc:id="0d1ffae3-9600-4a1a-9f6c-68a061b17c3d" message="This is a new pet"/>
 		<choice doc:name="Choice" doc:id="8bfab8af-7c49-494a-97aa-2340ba153ea6" >
@@ -27,10 +30,15 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 			</otherwise>
 		</choice>
 		<error-handler >
-			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a20da22b-9fb5-451a-8040-f18dd1242bf3" type="PETSTORE:INVALID_PET_ID">
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate invalid id" doc:id="a20da22b-9fb5-451a-8040-f18dd1242bf3" type="PETSTORE:INVALID_PET_ID">
 				<set-variable value="#[400]" doc:name="Set Variable" doc:id="72511f54-3825-4eae-85a1-68c71ee710b3" variableName="errortSatusCode"/>
 				<set-variable value="Bad Request" doc:name="Set Variable" doc:id="5209995f-6b2e-4045-8e82-d353430cc642" variableName="errorReasonPhrase"/>
 				<set-payload value="#[error.description]" doc:name="Set error Payload" doc:id="44238985-e9b8-463e-8ad9-c9c8595187dd" />
+			</on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate not found" doc:id="e5c4bab1-a138-4c05-aa8d-934e4767ee3f" type="PETSTORE:PET_NOT_FOUND" >
+				<set-variable value="#[404]" doc:name="Set Variable" doc:id="f06ac1e4-7fba-417c-8d1b-d9a2753f455c" variableName="errortSatusCode" />
+				<set-variable value="Bad Request" doc:name="Set Variable1" doc:id="e3d1efc5-929e-46aa-9eb4-6d59947116da" variableName="errorReasonPhrase" />
+				<set-payload value="#[error.description]" doc:name="Set error Payload" doc:id="68c3a962-70fa-4ad2-a63b-696f70b872ad" />
 			</on-error-propagate>
 		</error-handler>
 	</flow>
